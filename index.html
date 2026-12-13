@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClickPick — pull your client's picked photos into a folder</title>
-<meta name="description" content="ClickPick is a free Mac and Windows app for photographers. Give it the photo numbers your client chose, a screenshot of their list, or the photos they sent back, and it copies the originals into a new folder.">
+<title>ClickPick — client picks, bad exposure and closed eyes, sorted in minutes</title>
+<meta name="description" content="ClickPick is a free Mac and Windows app for photographers: pull a client's picks into a folder, and set aside badly exposed or closed-eye photos. Everything runs on your computer.">
 <meta property="og:title" content="ClickPick — your client's picks, in one folder">
 <meta property="og:description" content="By photo number, screenshot or look-alike photo. Missing ones are flagged. Free for Mac and Windows.">
 <meta property="og:image" content="icon-256.png">
@@ -73,19 +73,20 @@
 <div class="wrap">
   <nav>
     <a class="brand" href="#"><img src="icon-256.png" alt="">ClickPick</a>
-    <div class="links"><a href="#how">How it works</a><a href="#numbers">Numbers</a><a href="#faq">FAQ</a><a href="#download">Download</a></div>
+    <div class="links"><a href="#how">How it works</a><a href="#cleanup">Clean-up</a><a href="#numbers">Numbers</a><a href="#faq">FAQ</a><a href="#download">Download</a></div>
   </nav>
 
   <header class="hero">
     <div>
-      <h1>Your client's picks, in one folder.</h1>
+      <h1>Client picks in one folder. Bad shots set aside.</h1>
       <p class="lead">Your client sends back a list of favourites — typed numbers, a WhatsApp screenshot, or the photos themselves.
-        ClickPick finds the originals on your drive or SD card, RAW and JPG together, and copies or moves them into a new folder. Anything it can't find is flagged in red.</p>
+        ClickPick finds the originals on your drive or SD card, RAW and JPG together, and copies or moves them into a new folder.
+        It can also go through a whole shoot and set aside photos that are too bright, too dark, or where someone's eyes are closed.</p>
       <div class="dl" id="dl">
-        <a class="btn primary" id="primary" href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-macOS.dmg">Download for Mac <small>16 MB</small></a>
+        <a class="btn primary" id="primary" href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-macOS.dmg">Download for Mac <small>90 MB</small></a>
         <a class="btn" id="secondary" href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-Windows-Setup.exe">Windows <small>16 MB</small></a>
       </div>
-      <div class="meta">Free · Version 0.1.2 · Mac (Apple Silicon) and Windows 10/11 · Copy or move — moves are checked before anything is removed</div>
+      <div class="meta">Free · Version 0.2.0 · Mac (Apple Silicon) and Windows 10/11 · Copy or move — moves are checked before anything is removed</div>
     </div>
     <img class="art" src="icon.png" alt="ClickPick app icon">
   </header>
@@ -114,6 +115,17 @@
   <img class="shot" src="screen-review.png" alt="ClickPick review screen with found, multiple and missing photos">
 </div></section>
 
+<section id="cleanup"><div class="wrap split">
+  <div>
+    <h2>Clean up a shoot</h2>
+    <p class="sub" style="margin-bottom:14px">Choose what to check, point ClickPick at the folder, and review what it found before anything moves.</p>
+    <p class="sub" style="margin-bottom:14px"><b>Too bright / too dark</b> — blown-out highlights and underexposed frames. A night scene with a well-lit subject is left alone. Relaxed, Normal and Strict settings.</p>
+    <p class="sub" style="margin-bottom:14px"><b>Closed eyes</b> — every face in every photo is checked, and the face that was flagged is shown zoomed in. Tiny background faces, people turned away and washed-out faces aren't judged. Borderline cases go to "Check these" instead of being guessed.</p>
+    <p class="sub">Flagged photos (RAW + JPG together) are <b>set aside</b> into a "ClickPick - Set aside" folder sorted by reason — with a <b>Put everything back</b> button — or moved to the Trash. Nothing is deleted.</p>
+  </div>
+  <img class="shot" src="screen-tools.png" alt="ClickPick home screen with three tools: pick a client's photos, separate bad exposure, separate closed eyes">
+</div></section>
+
 <section id="numbers"><div class="wrap">
   <h2>How numbers are matched</h2>
   <p class="sub">The way photographers read file names.</p>
@@ -139,6 +151,7 @@
   <details><summary>How good is the look-alike search?</summary><p>It reliably finds the original of a resized, compressed, watermarked, rotated or brightened copy, a phone screenshot of the photo, and centred crops such as Instagram square or 4:5. It can't match a crop taken from one corner of the photo, and two near-identical burst shots are shown for you to choose. The first look-alike search reads every photo in the folder once (a few minutes for thousands of photos); after that it's remembered.</p></details>
   <details><summary>What if a screenshot is read wrongly?</summary><p>You always see the numbers ClickPick read, added to the text box, before anything is copied — so you can correct them. Common mix-ups like a letter O for a zero inside a number are fixed automatically.</p></details>
   <details><summary>Can it work on an SD card?</summary><p>Yes. Choose the card as the folder. By default the new folder is created there too; use "Change…" to put it on your computer instead.</p></details>
+  <details><summary>How accurate is the closed-eyes check?</summary><p>Tested on 600 real faces from the "Closed Eyes in the Wild" research set, it caught about 95% of closed eyes and wrongly flagged about 5% of open ones. People looking down, laughing or with eyes closed on purpose (prayer, rituals) can be flagged, which is why ClickPick shows you each flagged face and only moves what you tick. Results are remembered, so checking the same folder again is almost instant.</p></details>
   <details><summary>Does it work on Intel Macs?</summary><p>Not yet — the Mac download needs an Apple Silicon Mac (M1 or newer).</p></details>
   <details><summary>Windows says "Unknown publisher"</summary><p>The Windows installer isn't code-signed yet. Click <b>More info → Run anyway</b>. The Mac app is signed and notarized by Apple.</p></details>
   <details><summary>Is it free?</summary><p>Yes. No trial, no limits, no account.</p></details>
@@ -146,11 +159,11 @@
 
 <section id="download"><div class="wrap">
   <h2>Download</h2>
-  <p class="sub">Version 0.1.2. On Mac: open the .dmg and drag ClickPick into Applications.</p>
+  <p class="sub">Version 0.2.0. On Mac: open the .dmg and drag ClickPick into Applications.</p>
   <table class="dlt">
     <tr><th>System</th><th>File</th><th>Size</th><th>SHA-256 checksum</th></tr>
-    <tr><td>Mac (Apple Silicon, macOS 11+)</td><td><a href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-macOS.dmg">ClickPick-macOS.dmg</a></td><td>16.0 MB</td><td><code>5b0e3b6493e154eb7d35448984414108cd2219fef36816b71f73da96606a1daf</code></td></tr>
-    <tr><td>Windows 10/11 (64-bit)</td><td><a href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-Windows-Setup.exe">ClickPick-Windows-Setup.exe</a></td><td>15.5 MB</td><td><code>0e972077bb6efa2fd39aecfec39edb926de8c9bf01e79560aea799aeb919d782</code></td></tr>
+    <tr><td>Mac (Apple Silicon, macOS 11+)</td><td><a href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-macOS.dmg">ClickPick-macOS.dmg</a></td><td>90 MB</td><td><code>e008be2a46426f5428713d819a6347622fea7b1dc96a9df35f1c3aa758f6b5d2</code></td></tr>
+    <tr><td>Windows 10/11 (64-bit)</td><td><a href="https://chandrayelchuri.github.io/snaprescue/clickpick-downloads/ClickPick-Windows-Setup.exe">ClickPick-Windows-Setup.exe</a></td><td>82 MB</td><td><code>436bc576bf9ddbabe09841082c6fbe2ecc47ae8666a5cbea27e03d08012a0c3f</code></td></tr>
   </table>
 </div></section>
 
