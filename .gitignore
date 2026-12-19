@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+clickpick/models/face_landmarker.task
+.DS_Store

@@ -1,0 +1,8 @@
+# Run ClickPick from source:  pip install -r requirements.txt
+pywebview>=5        # the desktop window (optional: without it, run `python -m clickpick` to use it in your browser)
+pillow
+numpy
+opencv-python-headless
+mediapipe           # closed-eyes check
+send2trash          # "move to Trash" option
+pyobjc-framework-Vision; sys_platform == "darwin"   # reading screenshots on Mac (Windows uses its built-in OCR)

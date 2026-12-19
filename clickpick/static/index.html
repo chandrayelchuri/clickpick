@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickPick</title>
+<style>
+  :root { --bg:#f5f6f4; --card:#fff; --ink:#1c1d1b; --muted:#666a64; --line:#e1e4de; --accent:#0f8a6a; --accent2:#e9f6f1;
+          --ok:#1a7f37; --warn:#9a6700; --warnbg:#fff7e0; --bad:#cf222e; --badbg:#fdecec }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141615; --card:#1d201e; --ink:#eaece8; --muted:#a0a59e; --line:#323632; --accent:#2fbf94; --accent2:#173229;
+            --ok:#3fb950; --warn:#d29922; --warnbg:#2e2610; --bad:#f85149; --badbg:#3a1b1b }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:120px }
+  main { max-width:980px; margin:0 auto; padding:28px 20px 40px }
+  header { display:flex; align-items:center; gap:14px }
+  .logo { width:40px; height:40px; border-radius:10px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:20px }
+  header h1 { margin:0; font-size:24px } header p { margin:0; color:var(--muted); font-size:14px }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px }
+  section.off { opacity:.45; pointer-events:none }
+  h2 { margin:0 0 12px; font-size:17px } h2 span { color:var(--muted); font-weight:500; margin-right:6px }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+  .muted { color:var(--muted) } .small { font-size:13px }
+  button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600 }
+  button.link { border:0; background:none; color:var(--accent); padding:2px 6px }
+  button:disabled { opacity:.5; cursor:default }
+  input[type=text], textarea, select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink) }
+  input[type=text] { flex:1; min-width:240px }
+  textarea { width:100%; min-height:110px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+  .chip { font-size:12px; padding:2px 9px; border-radius:99px; background:var(--accent2); color:var(--accent); border:1px solid transparent }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:18px; text-align:center; color:var(--muted); margin-top:14px; cursor:pointer }
+  .drop.over { border-color:var(--accent); background:var(--accent2); color:var(--accent) }
+  .ups { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin-top:12px }
+  .up { border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; position:relative }
+  .up img, .up .ph { width:100%; height:120px; object-fit:cover; background:var(--bg); display:block }
+  .up .b { padding:8px 10px } .up .x { position:absolute; top:6px; right:6px; background:rgba(0,0,0,.55); color:#fff; border:0; border-radius:99px; width:24px; height:24px; padding:0; line-height:24px }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; border:1px solid currentColor; white-space:nowrap }
+  .found { color:var(--ok) } .check, .several { color:var(--warn) } .missing { color:var(--bad) }
+  table { width:100%; border-collapse:collapse; font-size:13px }
+  td, th { padding:8px 8px; border-top:1px solid var(--line); text-align:left; vertical-align:top }
+  th { color:var(--muted); font-weight:500 }
+  tr.missing td { background:var(--badbg) } tr.check td, tr.several td { background:var(--warnbg) }
+  .cand { display:flex; gap:10px; align-items:center; margin:2px 0 6px }
+  .th { width:72px; height:54px; border-radius:6px; object-fit:cover; background:var(--bg); border:1px solid var(--line); flex:none }
+  .qth { width:54px; height:54px; border-radius:6px; object-fit:cover; border:1px solid var(--line) }
+  .sum { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px }
+  .sum b { font-size:20px; display:block } .sum div { padding:8px 14px; border-radius:10px; border:1px solid var(--line); min-width:110px }
+  .opts { display:grid; grid-template-columns:auto 1fr; gap:10px 14px; align-items:center; margin-top:16px }
+  .hide { display:none !important }
+  .missbox { border:2px solid var(--bad); background:var(--badbg); border-radius:10px; padding:12px 14px; margin-top:12px }
+  .missbox h3 { margin:0 0 6px; color:var(--bad); font-size:15px }
+  .err { color:var(--bad); white-space:pre-wrap }
+  .tiles3 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px }
+  @media (max-width:760px) { .tiles3 { grid-template-columns:1fr } }
+  .tool { text-align:left; padding:20px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; font:inherit; color:var(--ink) }
+  .tool:hover { border-color:var(--accent); box-shadow:0 6px 18px rgba(0,0,0,.06) }
+  .tool .ic { font-size:26px; display:block; margin-bottom:8px } .tool b { font-size:16px; display:block; margin-bottom:4px } .tool span.d { color:var(--muted); font-size:13px }
+  .back { margin-top:14px; display:inline-block }
+  .checks { display:flex; flex-direction:column; gap:8px; margin:12px 0 }
+  .checks label { display:flex; gap:10px; align-items:flex-start } .checks small { color:var(--muted); display:block }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px }
+  .card2 { border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:12.5px; position:relative; background:var(--card) }
+  .card2.on { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset }
+  .card2 > img, .card2 .ph { width:100%; height:130px; object-fit:cover; display:block; background:var(--bg); cursor:zoom-in }
+  .card2 input.sel { position:absolute; top:8px; left:8px; transform:scale(1.3) }
+  .card2 .b { padding:7px 9px } .card2 .faces { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px }
+  .card2 .faces img { width:58px; height:58px; border-radius:6px; border:2px solid var(--line); object-fit:cover }
+  .card2 .faces img.closed { border-color:var(--bad) } .card2 .faces img.maybe { border-color:var(--warn) }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px } .tabs button { font-size:13px; padding:6px 12px }
+  .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent) }
+  #status { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:10px 20px 12px; box-shadow:0 -6px 20px rgba(0,0,0,.07) }
+  #status .in { max-width:980px; margin:0 auto } .bar { height:7px; background:var(--line); border-radius:99px; overflow:hidden; margin:6px 0 }
+  .bar div { height:100%; width:0; background:var(--accent); transition:width .4s }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo">✓</div><div><h1>ClickPick</h1>
+    <p>Pick a client's photos, and set aside badly exposed or closed-eye shots — all on your computer.</p></div></header>
+  <p class="small muted" id="ver" style="margin:8px 0 0">…</p>
+
+  <div id="home">
+    <h2 style="margin:22px 0 0;font-size:18px">What would you like to do?</h2>
+    <div class="tiles3">
+      <button class="tool" onclick="go('pick')"><span class="ic">✅</span><b>Pick a client's photos</b><span class="d">By photo numbers, a screenshot of their list, or the photos they sent back. Copy or move them into a new folder.</span></button>
+      <button class="tool" onclick="go('clean', {eyes:true, bright:true, dark:true})"><span class="ic">🧹</span><b>Full clean-up</b><span class="d">All checks in one go: closed eyes, too bright and too dark. Untick any you don't need.</span></button>
+      <button class="tool" onclick="go('clean', {bright:true, dark:true})"><span class="ic">☀️</span><b>Separate bad exposure</b><span class="d">Find photos that are too bright (blown out) or too dark, and set them aside.</span></button>
+      <button class="tool" onclick="go('clean', {eyes:true})"><span class="ic">👁️</span><b>Separate closed eyes</b><span class="d">Check every face in every photo and set aside the ones where someone's eyes are closed.</span></button>
+    </div>
+    <p class="small muted" style="margin-top:12px">Nothing is ever deleted: photos are copied, or moved to a folder you can see, or to the Trash — and set-aside photos can be put back with one click.</p>
+  </div>
+
+  <div id="clean" class="hide">
+  <button class="link back" onclick="go('home')">← All tools</button>
+  <section id="c1">
+    <h2><span>1</span>Which photos, and what should be checked?</h2>
+    <div class="row"><input type="text" id="cfolder" placeholder="Choose the folder (or SD card / drive) with the photos" onchange="checkUndo()">
+      <button onclick="chooseClean()">Choose…</button></div>
+    <div class="chips" id="cplaces"></div>
+    <div class="checks">
+      <label><input type="checkbox" id="ceyes"> <span><b>👁️ Closed eyes</b><small>Every face is checked; tiny background faces and people turned away are skipped.</small></span></label>
+      <label><input type="checkbox" id="cbright"> <span><b>☀️ Too bright</b><small>Blown-out, overexposed shots.</small></span></label>
+      <label><input type="checkbox" id="cdark"> <span><b>🌑 Too dark</b><small>Underexposed shots. Night scenes with a well-lit subject are kept.</small></span></label>
+      <div class="small"><button class="link" onclick="['ceyes','cbright','cdark'].forEach(i => { if (!$(i).disabled) $(i).checked = true })">Tick all</button>
+        <span class="muted"> · Tick any combination — each photo is checked once for everything you choose.</span></div>
+    </div>
+    <div class="row small"><span class="muted">How strict:</span>
+      <select id="clevel"><option value="relaxed">Relaxed — only obvious problems</option><option value="normal" selected>Normal</option><option value="strict">Strict — catch more, check more</option></select></div>
+    <div class="row" style="margin-top:14px"><button class="primary" onclick="startClean()">Check photos</button>
+      <span class="small muted">Runs on this computer. Nothing is moved until you choose.</span></div>
+    <div id="undobox" class="hide" style="margin-top:14px"><span class="small">Photos from this folder were set aside earlier. </span><button onclick="undoClean()">Put everything back</button></div>
+  </section>
+
+  <section id="c2" class="hide">
+    <h2><span>2</span>Check what was found</h2>
+    <div class="sum" id="csum"></div>
+    <div class="tabs" id="ctabs"></div>
+    <div class="row small" style="margin-bottom:8px"><button class="link" onclick="selAllC(true)">Tick all shown</button><button class="link" onclick="selAllC(false)">Untick all shown</button>
+      <span class="muted" id="cselinfo"></span></div>
+    <div id="cgrid" class="grid"></div>
+    <div class="opts">
+      <span class="small muted">Ticked photos</span>
+      <div class="row small" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <label><input type="radio" name="caction" value="aside" checked onchange="updC()"> <b>Set aside</b> — move into “ClickPick - Set aside” inside the folder, sorted by reason. Can be put back.</label>
+        <label><input type="radio" name="caction" value="trash" onchange="updC()"> <b>Move to Trash</b> — restore from the Trash / Recycle Bin if needed.</label>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="capply" onclick="applyClean()">Set aside</button>
+      <span class="small muted">RAW + JPG + edit files of each photo move together.</span></div>
+  </section>
+
+  <section id="c3" class="hide">
+    <h2><span>3</span>Done</h2>
+    <p id="cdone" style="margin:0 0 10px"></p>
+    <div class="row"><button class="primary" id="copen" onclick="api('/api/open',{path:cdest})">Open the set-aside folder</button>
+      <button id="cundo" onclick="undoClean()">Put everything back</button></div>
+    <div id="cerr" class="err small"></div>
+  </section>
+  </div>
+
+  <div id="pick" class="hide">
+  <button class="link back" onclick="go('home')">← All tools</button>
+
+  <section id="s1">
+    <h2><span>1</span>Where are the photos?</h2>
+    <div class="row"><input type="text" id="folder" placeholder="Choose the folder (or SD card / drive) with all the photos">
+      <button onclick="chooseFolder()">Choose…</button><button class="primary" onclick="scan()">Search here</button></div>
+    <div class="chips" id="places"></div>
+    <p class="small" id="scaninfo" style="margin:10px 0 0"></p>
+  </section>
+
+  <section id="s2" class="off">
+    <h2><span>2</span>Which photos do you want?</h2>
+    <textarea id="nums" placeholder="Type or paste photo numbers - any format works, e.g.&#10;PBC02417, PBC02420-PBC02430, 2433&#10;DSC_0012.JPG  IMG_4401  4405 to 4410" oninput="parseSoon()"></textarea>
+    <div class="chips" id="parsed"></div>
+    <div class="drop" id="drop" onclick="$('file').click()">
+      <b>Drop screenshots or photos here</b> (or click to choose)<br>
+      <span class="small">A screenshot of the client's list → ClickPick reads the numbers and adds them above.<br>
+      Photos the client sent back (proofs, screenshots, Instagram crops) → ClickPick finds the originals by how they look.</span>
+      <input type="file" id="file" class="hide" multiple accept="image/*,.heic,.HEIC" onchange="addFiles(this.files); this.value=''">
+    </div>
+    <div class="ups" id="ups"></div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="findbtn" onclick="find()">Find these photos</button>
+      <span class="small muted" id="findinfo"></span></div>
+  </section>
+
+  <section id="s3" class="off">
+    <h2><span>3</span>Check what was found</h2>
+    <div class="sum" id="sum"></div>
+    <div class="row small" style="margin-bottom:6px"><span class="muted">Show:</span>
+      <select id="show" onchange="renderRows()"><option value="">Everything</option><option value="missing">Missing only</option>
+        <option value="check">Needs a check</option><option value="found">Found</option></select></div>
+    <div id="rows"></div>
+    <div class="opts">
+      <span class="small muted">Action</span>
+      <div class="row small" id="modes">
+        <label><input type="radio" name="mode" value="copy" checked onchange="upd()"> <b>Copy</b> — originals stay where they are</label>
+        <label><input type="radio" name="mode" value="move" onchange="upd()"> <b>Move</b> (cut &amp; paste) — originals are taken out of their folders</label>
+      </div>
+      <span class="small muted">Files</span>
+      <select id="what" onchange="upd()"><option value="all">Every version (RAW + JPG + edits)</option><option value="jpg">JPG only</option><option value="raw">RAW only</option></select>
+      <span class="small muted">New folder name</span><input type="text" id="fname">
+      <span class="small muted">Create it inside</span>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="base"><button onclick="chooseBase()">Change…</button></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="copybtn" onclick="copy()">Copy</button>
+      <span class="small muted" id="modenote">Copies only — your original photos are never moved, renamed or deleted.</span></div>
+  </section>
+
+  <section id="s4" class="hide">
+    <h2><span>4</span>Done</h2>
+    <p id="donemsg" style="margin:0 0 10px"></p>
+    <div class="row"><button class="primary" onclick="api('/api/open',{path:lastDest})">Open the new folder</button>
+      <button onclick="go('clean', {eyes:true, bright:true, dark:true, folder:lastDest})">🧹 Check these photos for closed eyes &amp; exposure</button></div>
+    <div id="donemiss"></div>
+    <div id="doneerr" class="err small"></div>
+  </section>
+  </div>
+</main>
+
+<div id="status" class="hide"><div class="in">
+  <div class="row"><b id="smsg" style="flex:1"></b><span class="small muted" id="stime"></span><button id="cancel" onclick="api('/api/cancel',{})">Stop</button></div>
+  <div class="bar"><div id="sbar"></div></div><div class="err small" id="serr"></div>
+</div></div>
+
+<script>
+const TOKEN = location.hash.slice(1), $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gb = b => b >= 1e9 ? (b/1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b/1e6).toFixed(b > 1e8 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b/1e3)) + ' KB';
+const clock = s => { s = Math.round(s); const m = Math.floor(s/60), x = s%60; return m + ':' + String(x).padStart(2, '0'); };
+let rows = [], shots = {}, picks = {}, ups = {}, appended = new Set(), lastDest = '', onDone = null, root = '';
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {headers:{'X-Token':TOKEN}} :
+    {method:'POST', headers:{'X-Token':TOKEN, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function blobUrl(path) { try { const r = await fetch(path, {headers:{'X-Token':TOKEN}}); return r.ok ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } }
+async function lazyImg(el) { const u = await blobUrl(el.dataset.src); if (u) el.src = u; else el.style.visibility = 'hidden'; }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); lazyImg(e.target); } }), {rootMargin:'300px'});
+function observe() { document.querySelectorAll('img[data-src]:not([src])').forEach(el => io.observe(el)); }
+
+async function init() {
+  try { const i = await api('/api/info'); info = i; $('ver').textContent = `v${i.version} · runs only on this computer · nothing is uploaded anywhere`;
+    $('places').innerHTML = i.places.map(p => `<button class="link chip" onclick="$('folder').value='${esc(p.path.replace(/\\/g,'\\\\'))}'; scan()">${esc(p.label)}</button>`).join('');
+    $('cplaces').innerHTML = i.places.map(p => `<button class="link chip" onclick="$('cfolder').value='${esc(p.path.replace(/\\/g,'\\\\'))}'; checkUndo()">${esc(p.label)}</button>`).join(''); }
+  catch (e) { document.body.innerHTML = '<main><h1>ClickPick</h1><p>Open this from the ClickPick app.</p></main>'; return; }
+  const t = new Date(); $('fname').value = `Client picks ${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const d = $('drop');
+  ['dragenter','dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  document.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) addFiles(f); });
+  setInterval(() => api('/api/ping').catch(() => {}), 20000);
+}
+
+/* tools */
+let info = {}, citems = [], csel = {}, ctab = 'all', cdest = '';
+function go(where, opts) {
+  ['home', 'pick', 'clean'].forEach(x => $(x).classList.toggle('hide', x !== where));
+  if (where === 'clean' && opts) { $('cbright').checked = !!opts.bright; $('cdark').checked = !!opts.dark; $('ceyes').checked = !!opts.eyes;
+    if (opts.folder) { $('cfolder').value = opts.folder; checkUndo(); }
+    $('ceyes').disabled = !info.eyes; if (!info.eyes) $('ceyes').checked = false; }
+  window.scrollTo(0, 0);
+}
+async function chooseClean() { const r = await api('/api/pickfolder', {start:$('cfolder').value}); if (r.path) { $('cfolder').value = r.path; checkUndo(); } }
+async function checkUndo() { const f = $('cfolder').value; if (!f) return; const r = await api('/api/clean/undoable?folder=' + encodeURIComponent(f)).catch(() => ({})); $('undobox').classList.toggle('hide', !r.undo); }
+async function startClean() {
+  try { await api('/api/clean/start', {folder:$('cfolder').value, bright:$('cbright').checked, dark:$('cdark').checked, eyes:$('ceyes').checked, level:$('clevel').value}); } catch (e) { return alert(e.message); }
+  $('c2').classList.add('hide'); $('c3').classList.add('hide');
+  watch(async j => { if (j.error) return; await loadClean(); $('c2').classList.remove('hide'); $('c2').scrollIntoView({behavior:'smooth'}); });
+}
+async function loadClean() {
+  const r = await api('/api/clean/results'); citems = r.items; csel = {};
+  citems.forEach(it => { if (!it.maybe) csel[it.id] = it.primary; });
+  const c = k => citems.filter(it => it.reasons.includes(k)).length, m = citems.filter(it => it.maybe).length;
+  $('csum').innerHTML = `<div><b>${r.checked.toLocaleString()}</b>photos checked</div>` + (($('ceyes').checked || c('eyes')) ? `<div><b class="missing">${c('eyes')}</b>closed eyes</div>` : '') +
+    (m ? `<div><b class="check">${m}</b>check these</div>` : '') + (($('cbright').checked || c('bright')) ? `<div><b class="check">${c('bright')}</b>too bright</div>` : '') + (($('cdark').checked || c('dark')) ? `<div><b class="check">${c('dark')}</b>too dark</div>` : '');
+  const tabs = [['all', `Everything (${citems.length})`], ['eyes', `Closed eyes (${c('eyes')})`], ['maybe', `Check these (${m})`], ['bright', `Too bright (${c('bright')})`], ['dark', `Too dark (${c('dark')})`]]
+    .filter(([k, l]) => k === 'all' || (k === 'maybe' ? m : c(k)));
+  ctab = 'all';
+  $('ctabs').innerHTML = tabs.map(([k, l]) => `<button data-k="${k}" class="${k === ctab ? 'on' : ''}" onclick="ctab='${k}'; document.querySelectorAll('#ctabs button').forEach(b=>b.classList.toggle('on', b.dataset.k===ctab)); renderClean()">${esc(l)}</button>`).join('');
+  renderClean();
+}
+const RLABEL = {eyes:'Closed eyes', bright:'Too bright', dark:'Too dark'};
+function shownC() { return citems.filter(it => ctab === 'all' || (ctab === 'maybe' ? it.maybe : it.reasons.includes(ctab))); }
+function renderClean() {
+  const list = shownC();
+  if (!citems.length) { $('cgrid').innerHTML = '<p class="found">Nothing to set aside — every photo passed the checks. 🎉</p>'; updC(); return; }
+  $('cgrid').innerHTML = list.map(it => {
+    const why = it.maybe ? '<span class="badge check">Maybe closed eyes</span>' : it.reasons.map(r => `<span class="badge ${r === 'eyes' ? 'missing' : 'check'}">${RLABEL[r]}</span>`).join(' ');
+    const fs = it.faces.filter(f => f.score !== null && f.score >= 0.25).slice(0, 6);
+    return `<div class="card2 ${csel[it.id] ? 'on' : ''}" id="c_${esc(it.id)}"><input class="sel" type="checkbox" ${csel[it.id] ? 'checked' : ''} onchange="tickC('${esc(it.id)}', this.checked)">
+      <img data-src="/api/thumb?cshot=${esc(it.id)}" alt="" onclick="tickC('${esc(it.id)}', !csel['${esc(it.id)}'], true)">
+      <div class="b"><b>${esc(it.name)}</b> <span class="muted">${esc(it.kinds.join('+'))}</span><div style="margin-top:4px">${why}</div>
+      ${it.reasons.some(r => r !== 'eyes') && it.stats ? `<div class="muted" style="margin-top:3px">brightness ${Math.round(it.stats.mean / 2.55)}% · white ${it.stats.white}% </div>` : ''}
+      ${fs.length ? `<div class="faces">${fs.map(f => `<img data-src="/api/clean/face?id=${esc(it.id)}&i=${f.i}" class="${f.score >= 0.4 ? 'closed' : 'maybe'}" title="eyes ${Math.round(f.score * 100)}% closed">`).join('')}</div>` : ''}
+      <div class="muted" style="margin-top:3px">${esc(it.rel === '.' ? 'top folder' : it.rel)}</div></div></div>`; }).join('');
+  observe(); updC();
+}
+function tickC(id, v, rerender) { const it = citems.find(x => x.id === id); if (v) csel[id] = it.primary || 'eyes'; else delete csel[id];
+  const el = $('c_' + id); if (el) { el.classList.toggle('on', v); el.querySelector('input.sel').checked = v; } updC(); }
+function selAllC(v) { shownC().forEach(it => tickC(it.id, v)); }
+function caction() { return document.querySelector('input[name=caction]:checked').value; }
+function updC() {
+  const n = Object.keys(csel).length;
+  $('cselinfo').textContent = `${n} ticked`;
+  $('capply').textContent = n ? (caction() === 'trash' ? `Move ${n} photo${n === 1 ? '' : 's'} to Trash` : `Set aside ${n} photo${n === 1 ? '' : 's'}`) : 'Tick photos above';
+  $('capply').disabled = !n;
+}
+async function applyClean() {
+  const n = Object.keys(csel).length;
+  if (caction() === 'trash' && !confirm(`Move ${n} photo${n === 1 ? '' : 's'} (all their RAW/JPG files) to the Trash?\n\nYou can restore them from the Trash / Recycle Bin.`)) return;
+  try { await api('/api/clean/apply', {picks:csel, action:caction()}); } catch (e) { return alert(e.message); }
+  watch(async j => { if (j.error) return; const r = j.result; cdest = r.dest;
+    $('cdone').innerHTML = r.action === 'trash' ? `🗑 Moved <b>${r.photos}</b> photo${r.photos === 1 ? '' : 's'} (${r.files} files) to the Trash.` :
+      `✓ Set aside <b>${r.photos}</b> photo${r.photos === 1 ? '' : 's'} (${r.files} files) into<br><span class="small muted">${esc(r.dest)}</span>`;
+    $('copen').classList.toggle('hide', r.action === 'trash'); $('cundo').classList.toggle('hide', !r.undo);
+    $('cerr').textContent = r.errors.length ? "Some files couldn't be moved:\n" + r.errors.map(e => `${e.file}: ${e.detail}`).join('\n') : '';
+    $('c3').classList.remove('hide'); await loadClean(); $('c3').scrollIntoView({behavior:'smooth'}); });
+}
+async function undoClean() {
+  try { await api('/api/clean/undo', {folder:$('cfolder').value}); } catch (e) { return alert(e.message); }
+  watch(j => { if (j.error) return; const r = j.result;
+    $('c3').classList.remove('hide'); $('copen').classList.add('hide'); $('cundo').classList.add('hide'); $('undobox').classList.add('hide');
+    $('cdone').innerHTML = `↩ Put <b>${r.restored}</b> file${r.restored === 1 ? '' : 's'} back where they were.`;
+    $('cerr').textContent = r.problems.length ? r.problems.join('\n') : ''; $('c2').classList.add('hide'); });
+}
+
+/* step 1 */
+async function chooseFolder() { const r = await api('/api/pickfolder', {start:$('folder').value}); if (r.path) { $('folder').value = r.path; scan(); } }
+async function chooseBase() { const r = await api('/api/pickfolder', {start:$('base').value}); if (r.path) $('base').value = r.path; }
+async function scan() {
+  try { await api('/api/scan', {folder:$('folder').value}); } catch (e) { return alert(e.message); }
+  $('scaninfo').textContent = 'Looking…';
+  watch(j => { if (j.error) return; root = j.result.root; $('base').value = root;
+    $('scaninfo').innerHTML = `✓ <b>${j.result.shots.toLocaleString()}</b> photos and videos in ${j.result.folders} folder${j.result.folders === 1 ? '' : 's'}`;
+    $('s2').classList.remove('off'); });
+}
+
+/* step 2 */
+let pt = null;
+function parseSoon() { clearTimeout(pt); pt = setTimeout(parseNow, 250); }
+async function parseNow() {
+  const w = await api('/api/parse', {text:$('nums').value}).catch(() => []);
+  $('parsed').innerHTML = w.length ? `<span class="small muted">${w.length} photo number${w.length === 1 ? '' : 's'}:</span>` +
+    w.slice(0, 60).map(x => `<span class="chip">${esc(x.label)}</span>`).join('') + (w.length > 60 ? `<span class="small muted">+${w.length - 60} more</span>` : '') : '';
+  updFind();
+}
+async function addFiles(list) {
+  const files = [...list];   // copy first: the picker's list is cleared right after this is called
+  for (const f of files) {
+    try { const r = await fetch('/api/upload', {method:'POST', headers:{'X-Token':TOKEN, 'X-Filename':encodeURIComponent(f.name).replace(/%20/g,' ')}, body:f});
+      const j = await r.json(); if (!r.ok) { alert(j.error); continue; } ups[j.id] = {id:j.id, name:f.name, status:'reading'}; }
+    catch (e) { alert(e.message); }
+  }
+  renderUps(); pollUps();
+}
+async function pollUps() {
+  const list = await api('/api/uploads').catch(() => []);
+  list.forEach(u => { if (!ups[u.id]) return; Object.assign(ups[u.id], u);
+    if (u.status === 'read' && u.kind === 'list' && !appended.has(u.id) && u.numbers.length) {
+      appended.add(u.id); const t = $('nums'); t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + u.numbers.join(', '); parseNow(); } });
+  renderUps();
+  if (Object.values(ups).some(u => u.status === 'reading')) setTimeout(pollUps, 700);
+}
+function renderUps() {
+  $('ups').innerHTML = Object.values(ups).map(u => `<div class="up"><button class="x" title="Remove" onclick="rmUp('${u.id}')">✕</button>
+    <img data-src="/api/thumb?up=${u.id}" alt=""><div class="b"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${esc(u.name)}</b></div>
+    ${u.status === 'reading' ? '<span class="muted">Reading the picture…</span>' :
+      u.kind === 'list' ? `<span class="found">List · ${u.numbers.length} number${u.numbers.length === 1 ? '' : 's'} added above</span><br><button class="link" onclick="setKind('${u.id}','photo')">No — find this photo by look</button>` :
+      `<span class="found">Photo · will be found by look</span>${u.numbers && u.numbers.length ? '' : ''}<br><button class="link" onclick="setKind('${u.id}','list')">It's a list of numbers</button>${u.note ? `<div class="small muted">${esc(u.note)}</div>` : ''}`}
+    </div></div>`).join('');
+  observe(); updFind();
+}
+async function setKind(id, k) { await api('/api/setkind', {id, kind:k}); ups[id].kind = k;
+  if (k === 'list' && !ups[id].numbers.length) alert('No photo numbers could be read from this picture. Please type them in the box above.');
+  if (k === 'list' && !appended.has(id) && ups[id].numbers.length) { appended.add(id); $('nums').value += '\n' + ups[id].numbers.join(', '); parseNow(); }
+  renderUps(); }
+async function rmUp(id) { await api('/api/remove', {id}); delete ups[id]; renderUps(); }
+function photoIds() { return Object.values(ups).filter(u => u.status === 'read' && u.kind === 'photo').map(u => u.id); }
+function updFind() {
+  const n = $('parsed').querySelectorAll('.chip').length, p = photoIds().length, reading = Object.values(ups).some(u => u.status === 'reading');
+  $('findbtn').disabled = reading || (!$('nums').value.trim() && !p);
+  $('findinfo').textContent = reading ? 'Reading pictures…' : p ? `${p} photo${p === 1 ? '' : 's'} to find by look` + ($('nums').value.trim() ? ' + the numbers above' : '') : '';
+}
+async function find() {
+  try { await api('/api/find', {text:$('nums').value, photos:photoIds()}); } catch (e) { return alert(e.message); }
+  watch(async j => { if (j.error) return; const r = await api('/api/rows'); rows = r.rows; shots = r.shots; picks = {};
+    rows.forEach(x => picks[x.id] = new Set(x.pick)); renderRows(); $('s3').classList.remove('off'); $('s3').scrollIntoView({behavior:'smooth'}); });
+}
+
+/* step 3 */
+function renderRows() {
+  const c = k => rows.filter(r => r.status === k).length, f = $('show').value;
+  $('sum').innerHTML = `<div><b class="found">${c('found') + c('several')}</b>found</div><div><b class="check">${c('check')}</b>need a check</div><div><b class="missing">${c('missing')}</b>missing</div>`;
+  const label = {found:'Found', several:'More than one match', check:'Looks similar — tick the right one', missing:'Not found'};
+  $('rows').innerHTML = '<table><tr><th>Asked for</th><th>Result</th><th id="willh">Will copy</th></tr>' + rows.filter(r => !f || r.status === f || (f === 'found' && r.status === 'several') || (f === 'check' && r.status === 'several')).map(r =>
+    `<tr class="${r.status}"><td>${r.source === 'photo' ? `<img class="qth" data-src="/api/thumb?up=${r.upload}"><div class="small muted">${esc(r.label)}</div>` : `<b>${esc(r.label)}</b>`}</td>
+     <td><span class="badge ${r.status}">${label[r.status]}</span>${r.status === 'missing' ? `<div class="small" style="margin-top:4px">${r.source === 'photo' ? 'No confident look-alike in this folder. If you know the number, type it in step 2.' : 'No file with this number in this folder. It will be listed as missing.'}</div>` : ''}${r.status === 'several' ? `<div class="small muted">${r.more ? `${r.shots.length + r.more} files end in these digits — showing ${r.shots.length}. Type more digits or the letters (e.g. PBC) to narrow it.` : 'More than one file matches — tick the right one(s).'}</div>` : ''}${r.how ? `<div class="small muted" style="margin-top:3px">Matched by: ${esc(r.how)}</div>` : ''}</td>
+     <td>${r.shots.map(sid => { const s = shots[sid]; if (!s) return ''; return `<label class="cand"><input type="checkbox" ${picks[r.id].has(sid) ? 'checked' : ''} onchange="tick('${r.id}','${sid}',this.checked)">
+        ${s.thumb ? `<img class="th" data-src="/api/thumb?shot=${sid}">` : '<span class="th"></span>'}<span><b>${esc(s.name)}</b> <span class="muted">${esc(s.kinds.join(' + '))} · ${gb(s.size)}</span><br><span class="small muted">${esc(s.rel === '.' ? 'top folder' : s.rel)} · ${esc(s.date)}</span></span></label>`; }).join('')}</td></tr>`).join('') + '</table>';
+  observe(); upd();
+}
+function tick(rid, sid, v) { v ? picks[rid].add(sid) : picks[rid].delete(sid); upd(); }
+function upd() {
+  const n = new Set(); Object.values(picks).forEach(s => s.forEach(x => n.add(x)));
+  const mv = mode() === 'move'; if ($('willh')) $('willh').textContent = mv ? 'Will move' : 'Will copy';
+  $('copybtn').textContent = `${mv ? 'Move' : 'Copy'} ${n.size} photo${n.size === 1 ? '' : 's'}`; $('copybtn').disabled = !n.size;
+  $('copybtn').style.background = mv ? '#b45309' : ''; $('copybtn').style.borderColor = mv ? '#b45309' : '';
+  $('modenote').textContent = mv ? 'Each file is checked in its new place before the original is removed. If a check fails, the original is kept.'
+                                 : 'Copies only — your original photos are never moved, renamed or deleted.';
+}
+function mode() { const r = document.querySelector('input[name=mode]:checked'); return r ? r.value : 'copy'; }
+async function copy() {
+  const n = new Set(); Object.values(picks).forEach(s => s.forEach(x => n.add(x)));
+  if (mode() === 'move' && !confirm(`Move ${n.size} photo${n.size === 1 ? '' : 's'} into “${$('fname').value}”?\n\nThey will no longer be in their current folders. Each file is checked in its new place before the original is removed.`)) return;
+  const p = {}; Object.entries(picks).forEach(([k, v]) => p[k] = [...v]);
+  try { await api('/api/copy', {picks:p, what:$('what').value, name:$('fname').value, base:$('base').value, mode:mode()}); } catch (e) { return alert(e.message); }
+  watch(j => { if (j.error) return; const r = j.result; lastDest = r.dest; $('s4').classList.remove('hide');
+    $('donemsg').innerHTML = `✓ ${r.mode === 'move' ? 'Moved' : 'Copied'} <b>${r.photos}</b> photo${r.photos === 1 ? '' : 's'} (${r.files} files) into<br><span class="small muted">${esc(r.dest)}</span>`;
+    $('donemiss').innerHTML = r.missing.length ? `<div class="missbox"><h3>⚠ ${r.missing.length} not ${r.mode === 'move' ? 'moved' : 'copied'}</h3><div class="small">These were asked for but not found (or not ticked). The list is also saved as “Missing photos.txt” in the new folder.</div>
+      <p style="margin:8px 0 6px;font-family:ui-monospace,Menlo,monospace;font-size:13px">${r.missing.map(esc).join(', ')}</p><button onclick="navigator.clipboard.writeText(${esc(JSON.stringify(r.missing.join(', ')))})">Copy this list</button></div>` : '<p class="found">Everything that was asked for was copied.</p>';
+    if (r.notes.length) $('donemiss').innerHTML += r.notes.map(n => `<p class="small check">ℹ ${esc(n)}</p>`).join('');
+    if (r.mode === 'move') { $('s3').classList.add('off'); $('rows').innerHTML = '<p class="small muted">These photos were moved. To pick more, press “Find these photos” again.</p>'; rows = []; picks = {}; upd(); }
+    $('doneerr').textContent = r.errors.length ? (r.kept ? `${r.kept} file(s) were copied but their originals were kept (see below):\n` : `Some files couldn't be copied:\n`) + r.errors.map(e => `${e.file}: ${e.detail}`).join('\n') : '';
+    $('s4').scrollIntoView({behavior:'smooth'}); });
+}
+
+/* progress */
+let wt = null;
+function watch(done) { onDone = done; clearTimeout(wt); tickJob(); }
+async function tickJob() {
+  let j; try { j = await api('/api/job'); } catch (e) { return; }
+  $('status').classList.remove('hide'); $('smsg').textContent = j.error ? 'Something went wrong' : j.msg;
+  $('sbar').style.width = (j.running ? Math.max(3, j.pct) : 100) + '%'; $('serr').textContent = j.error || '';
+  $('stime').textContent = j.elapsed ? clock(j.elapsed) + (j.running && j.pct > 2 ? ` · about ${clock(j.elapsed * (100 - j.pct) / j.pct)} left` : '') : '';
+  $('cancel').classList.toggle('hide', !j.running);
+  if (j.running) { wt = setTimeout(tickJob, 600); return; }
+  if (onDone) { const f = onDone; onDone = null; f(j); }
+}
+init();
+</script>
+</body>
+</html>
