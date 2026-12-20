@@ -142,24 +142,35 @@ def copy_shots(shots, dest, what="all", progress=lambda done, total, name: None,
         for p, size in files_to_copy(s, what):
             jobs.append((s, p, size))
     total = sum(j[2] for j in jobs) or 1
-    names, done, results = {}, 0, []
+    names, used, done, results = {}, set(), 0, []
     for s, p, size in jobs:
         if cancel():
             raise Cancelled()
         name = os.path.basename(p)
+        stem, ext = os.path.splitext(name)
+        tag = os.path.basename(s.folder) or "copy"
         if name.upper() in names and names[name.upper()] != s.folder:   # same file name from another folder
-            stem, ext = os.path.splitext(name)
-            name = f"{stem} ({os.path.basename(s.folder)}){ext}"
-        names[name.upper()] = s.folder
+            name = f"{stem} ({tag}){ext}"
+        # never overwrite: not a file already in the destination, not a name given earlier in this run
+        k = 2
+        while name.upper() in used or os.path.lexists(os.path.join(dest, name)):
+            name = f"{stem} ({tag}){ext}" if k == 2 and name == os.path.basename(p) else f"{stem} ({tag} {k}){ext}"
+            k += 1
+        names.setdefault(os.path.basename(p).upper(), s.folder)
+        used.add(name.upper())
         target = os.path.join(dest, name)
         progress(done, total, name)
         r = dict(file=name, src=p, dst=target, size=size, status="error", detail="")
         try:
-            if mode == "move" and _same_drive(p, dest) and not os.path.exists(target):
+            if os.path.lexists(target):                    # appeared since the name was chosen: never overwrite
+                raise FileExistsError(target)
+            if mode == "move" and _same_drive(p, dest):
                 os.rename(p, target)                       # same drive: a real move, nothing to verify
                 r.update(status="moved")
             else:
-                shutil.copy2(p, target)
+                with open(p, "rb") as src, open(target, "xb") as out:   # 'x': fails rather than overwrite
+                    shutil.copyfileobj(src, out, 1 << 20)
+                shutil.copystat(p, target)
                 if os.path.getsize(target) != size:
                     r.update(detail="size differs after copying")
                 elif mode != "move":
