@@ -1,0 +1,20 @@
+name: Retire verified release 1.0.1
+on:
+  push:
+    branches: [retire-cloudfolia-1-0-1]
+permissions:
+  contents: write
+jobs:
+  unpublish:
+    if: github.repository == 'chandrayelchuri/clickpick' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm the exact release and preserve its assets in a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release=repos/chandrayelchuri/clickpick/releases/496380388
+          gh api "$release" | jq -e '.tag_name == "cloudfolia-v1.0.1" and .draft == false and ([.assets[].id] | sort) == [935665129,935665130]'
+          gh api --method PATCH "$release" -F draft=true --jq .draft | grep -qx true
